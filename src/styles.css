@@ -469,6 +469,20 @@ html.has-modal { overflow: hidden; }
 .enquiry-modal__close:hover { background: var(--ink); color: var(--ivory); }
 @keyframes enquiry-modal-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .enquiry-modal[open] { animation: none; } }
+.enquiry-modal { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); border-radius: 20px; }
+.enquiry-modal__panel { max-height: calc(100dvh - 32px); padding: 24px 22px; }
+.enquiry-modal__close { top: 12px; right: 12px; width: 32px; height: 32px; }
+.enquiry-modal .form-intro h2 { padding-right: 36px; font-size: clamp(26px, 3vw, 32px); }
+.enquiry-modal .form-intro > p:last-child { margin: 8px 0 16px; font-size: 12px; }
+.enquiry-modal .form-grid { gap: 12px 10px; }
+.enquiry-modal .form-field { gap: 5px; }
+.enquiry-modal .form-field > span { font-size: 10px; }
+.enquiry-modal .form-field input, .enquiry-modal .form-field select, .enquiry-modal .form-field textarea { min-height: 38px; border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.enquiry-modal .form-field select { background-position: calc(100% - 15px) 16px, calc(100% - 11px) 16px; }
+.enquiry-modal .form-field textarea { min-height: 72px; }
+.enquiry-modal .date-picker__calendar { max-width: 300px; padding: 10px; }
+.enquiry-modal .form-actions { gap: 14px; margin-top: 16px; }
+@media (max-width: 640px) { .enquiry-modal .form-field input, .enquiry-modal .form-field select, .enquiry-modal .form-field textarea { font-size: 16px; } }
 
 @media (max-width: 1024px) {
   .container { width: min(100% - 48px, 1320px); }
