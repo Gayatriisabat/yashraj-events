@@ -102,8 +102,6 @@ svg { flex: 0 0 auto; }
 .hero__foot { position: absolute; z-index: 1; right: 0; bottom: 34px; left: 0; display: flex; align-items: center; justify-content: space-between; color: rgba(255, 255, 255, 0.84); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; }
 .hero__foot > span { display: inline-flex; align-items: center; gap: 11px; }
 .hero__foot i { width: 3px; height: 3px; border-radius: 50%; background: var(--gold); }
-.hero__scroll { display: inline-flex; align-items: center; gap: 10px; margin-right: 130px; }
-.hero__scroll svg { color: var(--gold); }
 
 /* Introduction and statistics */
 .intro-section { padding-bottom: clamp(78px, 9vw, 116px); }
@@ -541,7 +539,6 @@ html.has-modal { overflow: hidden; }
   .button { min-height: 47px; padding-inline: 16px; font-size: 11px; }
   .hero__foot { bottom: 84px; width: calc(100% - 40px); align-items: flex-end; gap: 18px; font-size: 11px; letter-spacing: 0.08em; }
   .hero__foot > span { flex-wrap: wrap; gap: 4px 8px; }
-  .hero__scroll { flex: 0 0 auto; gap: 5px; margin-right: 0; font-size: 10px; }
   .section-heading__title, .section-heading h2 { font-size: clamp(36px, 9vw, 50px); }
   .section-head-row { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 32px; }
   .section-head-row__link { margin-bottom: 0; }
