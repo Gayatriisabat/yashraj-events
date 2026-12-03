@@ -1,38 +1,51 @@
-import { useId, useRef, useState, useSyncExternalStore } from "react"
-import { ArrowUpRight, Check, X } from "lucide-react"
+
+import { useId, useState } from "react"
+import { ArrowUpRight } from "lucide-react"
 import { SITE } from "../../data/site"
 import { MultiDateCalendar } from "./MultiDateCalendar"
-import axios from 'axios';
-const eventTypes = ["Wedding", "Reception", "Birthday", "Private Party", "College Event", "Destination Event", "Photography & Videography", "Other"]
+import axios from "axios"
 
+const eventTypes = [
+  "Wedding",
+  "Reception",
+  "Birthday",
+  "Private Party",
+  "College Event",
+  "Destination Event",
+  "Photography & Videography",
+  "Other"
+]
+
+// Escape HTML to prevent unsafe content in email templates
 const escapeHTML = (value) => {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-};
+    .replace(/'/g, "&#039;")
+}
 
 const showValue = (value) => {
   return value !== undefined &&
     value !== null &&
     String(value).trim() !== ""
       ? escapeHTML(value)
-      : "Not mentioned";
-};
+      : "Not mentioned"
+}
 
+// Generate HTML email
 const generateEmailHTML = (values, dates, enquiryFor) => {
 
   const budget = values.budget.trim()
     ? Number.isFinite(Number(values.budget))
       ? `₹${Number(values.budget).toLocaleString("en-IN")}`
       : showValue(values.budget)
-    : "Not mentioned";
+    : "Not mentioned"
 
   const preferredDates = dates.length
     ? dates.map(date => showValue(date)).join("<br>")
-    : "Not mentioned";
+    : "Not mentioned"
 
   return `
   <!DOCTYPE html>
@@ -221,127 +234,367 @@ const generateEmailHTML = (values, dates, enquiryFor) => {
 
   </body>
   </html>
-  `;
-};
+  `
+}
 
-export function EnquiryForm({ enquiryFor = "Following Event", defaultEventType = "", formId = "enquiry", headingId }) {
+export function EnquiryForm({
+  enquiryFor = "Following Event",
+  defaultEventType = "",
+  formId = "enquiry",
+  headingId
+}) {
+
   const uid = useId()
+
   const fieldId = (name) => `${uid}-${name}`
-  const confirmRef = useRef(null)
-  const sentInMemory = useRef(false)
-  const sent = useSyncExternalStore(subscribeToSent, () => readSent() || sentInMemory.current, () => false)
-  const [values, setValues] = useState({ name: "", phone: "", email: "", eventType: defaultEventType, location: "", guests: "", budget: "", details: "" })
+
+  // FIX: Declare form values using React state
+  const [values, setValues] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    eventType: defaultEventType || "",
+    location: "",
+    guests: "",
+    budget: "",
+    details: ""
+  })
+
   const [dates, setDates] = useState([])
   const [feedback, setFeedback] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
+  // Update individual form fields
   const update = (field) => (event) => {
-    setValues((current) => ({ ...current, [field]: event.target.value }))
-    if (feedback) setFeedback(null)
-  }
- 
- 
-const handleSubmit = async (event) => {
-  event.preventDefault();
+    setValues((current) => ({
+      ...current,
+      [field]: event.target.value
+    }))
 
-  const phoneIsValid = /^[+]?\d[\d\s()-]{7,18}$/.test(values.phone.trim());
-
-  const emailIsValid =
-    !values.email.trim() ||
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim());
-
-  if (
-    !values.name.trim() ||
-    !values.eventType ||
-    !phoneIsValid ||
-    !emailIsValid
-  ) {
-    setFeedback({
-      type: "error",
-      text: "Please enter your name, a valid phone number and event type. If you add an email, please check it is valid."
-    });
-    return;
+    if (feedback) {
+      setFeedback(null)
+    }
   }
 
-  if (!dates.length) {
-    setFeedback({
-      type: "error",
-      text: "Please select at least one preferred date."
-    });
-    return;
-  }
+  // Handle form submission
+  const handleSubmit = async (event) => {
+    event.preventDefault()
 
-  if (
-    values.guests &&
-    (!Number.isInteger(Number(values.guests)) ||
-      Number(values.guests) < 1)
-  ) {
-    setFeedback({
-      type: "error",
-      text: "Guest count must be a whole number greater than zero."
-    });
-    return;
-  }
+    if (isSubmitting) return
 
-  try {
-    setFeedback({
-      type: "notice",
-      text: "Sending your enquiry..."
-    });
+    const phoneIsValid = /^[+]?\d[\d\s()-]{7,18}$/.test(
+      values.phone.trim()
+    )
 
-    // Generate HTML using frontend form values
-    const emailHTML = generateEmailHTML(
-      values,
-      dates,
-      enquiryFor
-    );
+    const emailIsValid =
+      !values.email.trim() ||
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
 
-    // Send HTML and original form data to backend
-    const response = await axios.post(
-      "http://localhost:5000/send-mail",
-      {
+    // Required field validation
+    if (
+      !values.name.trim() ||
+      !values.eventType ||
+      !phoneIsValid ||
+      !emailIsValid
+    ) {
+      setFeedback({
+        type: "error",
+        text: "Please enter your name, a valid phone number and event type. If you add an email, please check it is valid."
+      })
+      return
+    }
+
+    // Date validation
+    if (!dates.length) {
+      setFeedback({
+        type: "error",
+        text: "Please select at least one preferred date."
+      })
+      return
+    }
+
+    // Guest count validation
+    if (
+      values.guests &&
+      (
+        !Number.isInteger(Number(values.guests)) ||
+        Number(values.guests) < 1
+      )
+    ) {
+      setFeedback({
+        type: "error",
+        text: "Guest count must be a whole number greater than zero."
+      })
+      return
+    }
+
+    try {
+      setIsSubmitting(true)
+
+      setFeedback({
+        type: "notice",
+        text: "Sending your enquiry..."
+      })
+
+      // Generate email HTML
+      const emailHTML = generateEmailHTML(
         values,
         dates,
-        enquiryFor,
-        emailHTML
-      }
-    );
+        enquiryFor
+      )
 
-    setFeedback({
-      type: "notice",
-      text: response.data.message || "Your enquiry has been submitted successfully!"
-    });
+      // Send enquiry to backend
+      const response = await axios.post(
+        "http://localhost:5000/send-mail",
+        {
+          values,
+          dates,
+          enquiryFor,
+          emailHTML
+        }
+      )
 
-  } catch (error) {
-    console.error("Email sending error:", error);
+      setFeedback({
+        type: "success",
+        text: response.data.message ||
+          "Your enquiry has been submitted successfully!"
+      })
 
-    setFeedback({
-      type: "error",
-      text: error.response?.data?.message || "Unable to send your enquiry. Please try again."
-    });
+      // Reset form after successful submission
+      setValues({
+        name: "",
+        phone: "",
+        email: "",
+        eventType: defaultEventType || "",
+        location: "",
+        guests: "",
+        budget: "",
+        details: ""
+      })
+
+      setDates([])
+
+    } catch (error) {
+      console.error("Email sending error:", error)
+
+      setFeedback({
+        type: "error",
+        text:
+          error.response?.data?.message ||
+          "Unable to send your enquiry. Please try again."
+      })
+
+    } finally {
+      setIsSubmitting(false)
+    }
   }
-};
-
 
   return (
-    <form className="enquiry-form" id={formId} onSubmit={handleSubmit} noValidate>
+    <form
+      className="enquiry-form"
+      id={formId}
+      onSubmit={handleSubmit}
+      noValidate
+    >
+
       <div className="form-intro">
         <p className="eyebrow">Start a conversation</p>
-        <h2 id={headingId}>Tell us what<br /><em>you imagine.</em></h2>
-        <p>Share a few details and we will take it from there.</p>
+
+        <h2 id={headingId}>
+          Tell us what<br />
+          <em>you imagine.</em>
+        </h2>
+
+        <p>
+          Share a few details and we will take it from there.
+        </p>
       </div>
+
       <div className="form-grid">
-        <label className="form-field" htmlFor={fieldId("name")}><span>Full name <b>*</b></span><input id={fieldId("name")} name="name" autoComplete="name" placeholder="Your name" value={values.name} onChange={update("name")} required /></label>
-        <label className="form-field" htmlFor={fieldId("phone")}><span>Phone number <b>*</b></span><input id={fieldId("phone")} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="+91 00000 00000" value={values.phone} onChange={update("phone")} required /></label>
-        <label className="form-field" htmlFor={fieldId("email")}><span>Email address (optional)</span><input id={fieldId("email")} name="email" type="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={update("email")} /></label>
-        <label className="form-field" htmlFor={fieldId("event-type")}><span>Event type <b>*</b></span><select id={fieldId("event-type")} name="eventType" value={values.eventType} onChange={update("eventType")} required><option value="" disabled>Select an occasion</option>{eventTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
-        <MultiDateCalendar selected={dates} onChange={(nextDates) => { setDates(nextDates); if (feedback) setFeedback(null) }} />
-        <label className="form-field" htmlFor={fieldId("location")}><span>Preferred location</span><select id={fieldId("location")} name="location" value={values.location} onChange={update("location")}><option value="">Choose a location</option>{SITE.locations.map((location) => <option key={location} value={location}>{location}</option>)}</select></label>
-        <label className="form-field" htmlFor={fieldId("guests")}><span>Number of guests</span><input id={fieldId("guests")} name="guests" type="number" min="1" inputMode="numeric" placeholder="Approximate count" value={values.guests} onChange={update("guests")} /></label>
-        <label className="form-field form-field--wide" htmlFor={fieldId("budget")}><span>Estimated budget</span><input id={fieldId("budget")} name="budget" placeholder="Optional, in INR" value={values.budget} onChange={update("budget")} /></label>
-        <label className="form-field form-field--wide" htmlFor={fieldId("details")}><span>Additional details</span><textarea id={fieldId("details")} name="details" rows="4" placeholder="A little about your vision, venue or plans so far..." value={values.details} onChange={update("details")} /></label>
+
+        {/* Full Name */}
+        <label className="form-field" htmlFor={fieldId("name")}>
+          <span>Full name <b>*</b></span>
+
+          <input
+            id={fieldId("name")}
+            name="name"
+            autoComplete="name"
+            placeholder="Your name"
+            value={values.name}
+            onChange={update("name")}
+            required
+          />
+        </label>
+
+        {/* Phone */}
+        <label className="form-field" htmlFor={fieldId("phone")}>
+          <span>Phone number <b>*</b></span>
+
+          <input
+            id={fieldId("phone")}
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            placeholder="+91 00000 00000"
+            value={values.phone}
+            onChange={update("phone")}
+            required
+          />
+        </label>
+
+        {/* Email */}
+        <label className="form-field" htmlFor={fieldId("email")}>
+          <span>Email address (optional)</span>
+
+          <input
+            id={fieldId("email")}
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={values.email}
+            onChange={update("email")}
+          />
+        </label>
+
+        {/* Event Type */}
+        <label className="form-field" htmlFor={fieldId("event-type")}>
+          <span>Event type <b>*</b></span>
+
+          <select
+            id={fieldId("event-type")}
+            name="eventType"
+            value={values.eventType}
+            onChange={update("eventType")}
+            required
+          >
+            <option value="" disabled>
+              Select an occasion
+            </option>
+
+            {eventTypes.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* Preferred Dates */}
+        <MultiDateCalendar
+          selected={dates}
+          onChange={(nextDates) => {
+            setDates(nextDates)
+            if (feedback) setFeedback(null)
+          }}
+        />
+
+        {/* Location */}
+        <label className="form-field" htmlFor={fieldId("location")}>
+          <span>Preferred location</span>
+
+          <select
+            id={fieldId("location")}
+            name="location"
+            value={values.location}
+            onChange={update("location")}
+          >
+            <option value="">
+              Choose a location
+            </option>
+
+            {SITE.locations.map((location) => (
+              <option key={location} value={location}>
+                {location}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* Number of Guests */}
+        <label className="form-field" htmlFor={fieldId("guests")}>
+          <span>Number of guests</span>
+
+          <input
+            id={fieldId("guests")}
+            name="guests"
+            type="number"
+            min="1"
+            inputMode="numeric"
+            placeholder="Approximate count"
+            value={values.guests}
+            onChange={update("guests")}
+          />
+        </label>
+
+        {/* Budget */}
+        <label
+          className="form-field form-field--wide"
+          htmlFor={fieldId("budget")}
+        >
+          <span>Estimated budget</span>
+
+          <input
+            id={fieldId("budget")}
+            name="budget"
+            placeholder="Optional, in INR"
+            value={values.budget}
+            onChange={update("budget")}
+          />
+        </label>
+
+        {/* Additional Details */}
+        <label
+          className="form-field form-field--wide"
+          htmlFor={fieldId("details")}
+        >
+          <span>Additional details</span>
+
+          <textarea
+            id={fieldId("details")}
+            name="details"
+            rows="4"
+            placeholder="A little about your vision, venue or plans so far..."
+            value={values.details}
+            onChange={update("details")}
+          />
+        </label>
+
       </div>
-      {feedback && <p className={`form-feedback form-feedback--${feedback.type}`} role="status">{feedback.text}</p>}
-      <div className="form-actions"><button className="button button--dark" type="submit" >Prepare email enquiry <ArrowUpRight size={16} aria-hidden="true" /></button><p>Your email app will open so you can review and send your enquiry.</p></div>
+
+      {/* Feedback */}
+      {feedback && (
+        <p
+          className={`form-feedback form-feedback--${feedback.type}`}
+          role="status"
+        >
+          {feedback.text}
+        </p>
+      )}
+
+      {/* Submit Button */}
+      <div className="form-actions">
+
+        <button
+          className="button button--dark"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Submitting..." : "Submit enquiry"}
+
+          {!isSubmitting && (
+            <ArrowUpRight size={16} aria-hidden="true" />
+          )}
+        </button>
+
+        <p>
+          Share your requirements and our team will get in touch with you.
+        </p>
+
+      </div>
+
     </form>
   )
 }
