@@ -1,5 +1,5 @@
-import { useId, useState } from "react"
-import { ArrowUpRight } from "lucide-react"
+import { useId, useRef, useState, useSyncExternalStore } from "react"
+import { ArrowUpRight, Check, X } from "lucide-react"
 import { SITE } from "../../data/site"
 import { MultiDateCalendar } from "./MultiDateCalendar"
 import axios from 'axios';
@@ -227,6 +227,9 @@ const generateEmailHTML = (values, dates, enquiryFor) => {
 export function EnquiryForm({ enquiryFor = "Following Event", defaultEventType = "", formId = "enquiry", headingId }) {
   const uid = useId()
   const fieldId = (name) => `${uid}-${name}`
+  const confirmRef = useRef(null)
+  const sentInMemory = useRef(false)
+  const sent = useSyncExternalStore(subscribeToSent, () => readSent() || sentInMemory.current, () => false)
   const [values, setValues] = useState({ name: "", phone: "", email: "", eventType: defaultEventType, location: "", guests: "", budget: "", details: "" })
   const [dates, setDates] = useState([])
   const [feedback, setFeedback] = useState(null)

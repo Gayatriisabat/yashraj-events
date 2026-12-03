@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
 import { motion, useReducedMotion } from "framer-motion"
 import { ResponsiveImage } from "../common/ResponsiveImage"
@@ -25,7 +25,6 @@ export function HeroSection() {
       </div>
       <div className="hero__foot container">
         <span>Based in Pune <i /> Celebrating across destinations</span>
-        <a className="hero__scroll" href="#our-approach">Scroll to discover <ArrowDown size={14} aria-hidden="true" /></a>
       </div>
     </section>
   )

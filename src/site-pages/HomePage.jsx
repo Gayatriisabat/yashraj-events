@@ -4,6 +4,7 @@ import { FeaturedEvents } from "../components/home/FeaturedEvents"
 import { HeroSection } from "../components/home/HeroSection"
 import { InstagramSection } from "../components/home/InstagramSection"
 import { ServicesOverview } from "../components/home/ServicesOverview"
+import { TestimonialCarousel } from "../components/home/TestimonialCarousel"
 import { PageMeta } from "../components/common/PageMeta"
 import { ResponsiveImage } from "../components/common/ResponsiveImage"
 import { Reveal } from "../components/common/Reveal"
@@ -75,11 +76,7 @@ export function HomePage() {
             <SectionHeading eyebrow="Client notes" title="Words that mean everything." description="The best measure of our work is how a celebration feels to the people at its heart." />
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="testimonial-placeholder">
-              <span className="testimonial-placeholder__mark" aria-hidden="true">“</span>
-              <p>Reserved for a real story, shared with permission.</p>
-              <small>Client testimonial placeholder — replace with an approved review.</small>
-            </div>
+            <TestimonialCarousel />
           </Reveal>
         </div>
       </section>
