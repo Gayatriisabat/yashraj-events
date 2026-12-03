@@ -1,8 +1,12 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> b0c8510a5625e4cb5386214b7d8f3d37a3c12f12
 import { useId, useState } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { SITE } from "../../data/site"
 import { MultiDateCalendar } from "./MultiDateCalendar"
+<<<<<<< HEAD
 import axios from "axios"
 
 const eventTypes = [
@@ -244,9 +248,16 @@ export function EnquiryForm({
   headingId
 }) {
 
+=======
+
+const eventTypes = ["Wedding", "Reception", "Birthday", "Private Party", "College Event", "Destination Event", "Photography & Videography", "Other"]
+
+export function EnquiryForm({ enquiryFor = "", defaultEventType = "", formId = "enquiry", headingId }) {
+>>>>>>> b0c8510a5625e4cb5386214b7d8f3d37a3c12f12
   const uid = useId()
 
   const fieldId = (name) => `${uid}-${name}`
+<<<<<<< HEAD
 
   // FIX: Declare form values using React state
   const [values, setValues] = useState({
@@ -260,12 +271,16 @@ export function EnquiryForm({
     details: ""
   })
 
+=======
+  const [values, setValues] = useState({ name: "", phone: "", email: "", eventType: defaultEventType, location: "", guests: "", budget: "", details: "" })
+>>>>>>> b0c8510a5625e4cb5386214b7d8f3d37a3c12f12
   const [dates, setDates] = useState([])
   const [feedback, setFeedback] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Update individual form fields
   const update = (field) => (event) => {
+<<<<<<< HEAD
     setValues((current) => ({
       ...current,
       [field]: event.target.value
@@ -389,6 +404,40 @@ export function EnquiryForm({
     }
   }
 
+=======
+    setValues((current) => ({ ...current, [field]: event.target.value }))
+    if (feedback) setFeedback(null)
+  }
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const phoneIsValid = /^[+]?\d[\d\s()-]{7,18}$/.test(values.phone.trim())
+    const emailIsValid = !values.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
+
+    if (!values.name.trim() || !values.eventType || !phoneIsValid || !emailIsValid) {
+      setFeedback({ type: "error", text: "Please enter your name, a valid phone number and event type. If you add an email, please check it is valid." })
+      return
+    }
+    if (!dates.length) {
+      setFeedback({ type: "error", text: "Please select at least one preferred date." })
+      return
+    }
+    if (values.guests && (!Number.isInteger(Number(values.guests)) || Number(values.guests) < 1)) {
+      setFeedback({ type: "error", text: "Guest count must be a whole number greater than zero." })
+      return
+    }
+
+    const details = [
+      ["Enquiring about", enquiryFor], ["Name", values.name], ["Phone", values.phone], ["Email", values.email],
+      ["Event type", values.eventType], ["Preferred dates", dates.join(", ")], ["Preferred location", values.location],
+      ["Guests", values.guests], ["Estimated budget", values.budget], ["Additional details", values.details],
+    ].filter(([, value]) => value.trim()).map(([label, value]) => `${label}: ${value.trim()}`).join("\n")
+    const subject = enquiryFor ? `Enquiry about ${enquiryFor}` : "Event enquiry"
+    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Hello ${SITE.brand},\n\n${details}`)}`
+    setFeedback({ type: "notice", text: "Your email app will open with your enquiry. Please review and send it there." })
+  }
+
+>>>>>>> b0c8510a5625e4cb5386214b7d8f3d37a3c12f12
   return (
     <form
       className="enquiry-form"
@@ -563,6 +612,7 @@ export function EnquiryForm({
         </label>
 
       </div>
+<<<<<<< HEAD
 
       {/* Feedback */}
       {feedback && (
@@ -595,6 +645,10 @@ export function EnquiryForm({
 
       </div>
 
+=======
+      {feedback && <p className={`form-feedback form-feedback--${feedback.type}`} role="status">{feedback.text}</p>}
+      <div className="form-actions"><button className="button button--dark" type="submit">Prepare email enquiry <ArrowUpRight size={16} aria-hidden="true" /></button><p>Your email app will open so you can review and send your enquiry.</p></div>
+>>>>>>> b0c8510a5625e4cb5386214b7d8f3d37a3c12f12
     </form>
   )
 }
