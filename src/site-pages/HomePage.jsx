@@ -1,9 +1,10 @@
-import { ArrowRight, ArrowUpRight, Check, Star } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react"
 import { Link } from "react-router-dom"
 import { FeaturedEvents } from "../components/home/FeaturedEvents"
 import { HeroSection } from "../components/home/HeroSection"
 import { InstagramSection } from "../components/home/InstagramSection"
 import { ServicesOverview } from "../components/home/ServicesOverview"
+import { TestimonialCarousel } from "../components/home/TestimonialCarousel"
 import { PageMeta } from "../components/common/PageMeta"
 import { ResponsiveImage } from "../components/common/ResponsiveImage"
 import { Reveal } from "../components/common/Reveal"
@@ -75,17 +76,7 @@ export function HomePage() {
             <SectionHeading eyebrow="Client notes" title="Words that mean everything." description="The best measure of our work is how a celebration feels to the people at its heart." />
           </Reveal>
           <Reveal delay={0.1}>
-  <figure className="testimonial-placeholder testimonial-review">
-  <span className="testimonial-placeholder__mark" aria-hidden="true">“</span>
-  <blockquote>
-  <p>Absolute magic! The Wedding Planner turned our dream wedding into a reality. From decor to logistics, everything was executed with so much grace, creativity, and precision. We couldn&apos;t have done it without them!</p>
-  </blockquote>
-  <figcaption className="testimonial-review__meta">
-  <strong>Sayli Shinde</strong>
-  <span className="testimonial-review__rating"><span className="testimonial-review__stars" aria-hidden="true">{[0, 1, 2, 3, 4].map((star) => <Star key={star} size={14} fill="currentColor" strokeWidth={0} />)}</span><span className="sr-only">Rated </span>5.0<span className="sr-only"> out of 5</span></span>
-  <a href="https://www.wedmegood.com/profile/Yashraj-Events-26189329/reviews/716201" target="_blank" rel="noopener noreferrer">Reviewed on WedMeGood<span className="sr-only"> (opens in a new tab)</span></a>
-  </figcaption>
-  </figure>
+            <TestimonialCarousel />
           </Reveal>
         </div>
       </section>
