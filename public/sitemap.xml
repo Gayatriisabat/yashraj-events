@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace www.your-domain.example with the confirmed production domain before launch. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.your-domain.example/</loc></url>
+  <url><loc>https://www.your-domain.example/about</loc></url>
+  <url><loc>https://www.your-domain.example/services</loc></url>
+  <url><loc>https://www.your-domain.example/our-events</loc></url>
+  <url><loc>https://www.your-domain.example/contact</loc></url>
+  <url><loc>https://www.your-domain.example/events/forest-themed-wedding</loc></url>
+  <url><loc>https://www.your-domain.example/events/enchanted-forest</loc></url>
+  <url><loc>https://www.your-domain.example/events/extravagant-reception</loc></url>
+  <url><loc>https://www.your-domain.example/events/royal-red-and-gold</loc></url>
+  <url><loc>https://www.your-domain.example/events/south-indian-traditional</loc></url>
+  <url><loc>https://www.your-domain.example/events/santorini-florals</loc></url>
+  <url><loc>https://www.your-domain.example/events/hot-pink-flamingo</loc></url>
+  <url><loc>https://www.your-domain.example/events/restyling-and-recreating</loc></url>
+</urlset>

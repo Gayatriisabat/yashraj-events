@@ -1,0 +1,15 @@
+export const SITE = {
+  brand: "Yashraj Events",
+  businessName: "Yashraj Events",
+  tagline: "Every Celebration, Perfectly Crafted.",
+  phoneDisplay: "+91 91121 32132",
+  phoneLink: "+919112132132",
+  email: "yashrajeventss@gmail.com",
+  address: "Yashraj Events, Sinhgad College Rd, Jadhav Nagar, Vadgaon Budruk, Pune, Maharashtra",
+  wedMeGoodUrl: "https://www.wedmegood.com/profile/Yashraj-Events-26189329",
+  whatsappNumber: "REPLACE_WITH_CONFIRMED_WHATSAPP_NUMBER",
+  locations: ["Pune", "Lonavala", "Mumbai", "Mahabaleshwar", "Dapoli", "Ratnagiri", "Kolhapur", "Other"],
+  mapUrl: "https://share.google/V3qKtWBRdXjnW2rSc",
+  facebookUrl: "",
+  youtubeUrl: "",
+}

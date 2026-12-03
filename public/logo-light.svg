@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 88" fill="none">
+  <g stroke="#C6A46A" stroke-width="1.35">
+    <path d="M18 72V40C18 21.8 32.8 7 51 7s33 14.8 33 33v32"/>
+    <path d="M31 72V41a20 20 0 0 1 40 0v31"/>
+    <path d="M18 72h66"/>
+    <circle cx="65" cy="47" r="2.3" fill="#C6A46A" stroke="none"/>
+  </g>
+  <text x="108" y="47" fill="#FAF8F3" font-family="Georgia, 'Times New Roman', serif" font-size="34" letter-spacing="-1.4">EventManagement</text>
+  <text x="110" y="68" fill="#C6A46A" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="3.1">EVENTS BY SHUBHAM</text>
+</svg>
